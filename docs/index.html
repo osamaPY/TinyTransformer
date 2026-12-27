@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyTransformer training report</title>
+<style>
+:root {
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #111111;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 860px; margin: 0 auto; padding: 32px 20px 56px; }
+h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.25; }
+h2 { margin: 32px 0 8px; font-size: 19px; }
+h3 { margin: 22px 0 6px; font-size: 16px; }
+p { max-width: 76ch; }
+.caption { color: #555555; font-size: 13px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+.formula-block, .sample {
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #f4f4f4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.table-wrap { overflow-x: auto; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #d0d0d0;
+  text-align: right;
+  white-space: nowrap;
+}
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; }
+tbody th { font-weight: 600; }
+.chart { overflow-x: auto; margin: 14px 0 6px; }
+.chart svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.axis-label { fill: #555555; font-size: 11px; font-family: inherit; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+footer { margin-top: 36px; padding-top: 12px; border-top: 1px solid #d0d0d0; font-size: 13px; }
+@media (max-width: 560px) {
+  main { padding-top: 20px; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Training loss curves for a small transformer</h1>
+<p>Four seeded training runs of the NumPy transformer in this repo on a fixed
+repeated text, plus the math of the forward and backward passes. The runs check
+that the training loop, manual backpropagation, and Adam optimizer work; they
+are not a measure of language modeling quality.</p>
+</header>
+
+<section>
+<h2>Setup</h2>
+<p>The text is the same short passage used in <code>examples/demo.py</code>,
+repeated three times (22-character vocabulary). Each run
+trains a fresh model for 200 Adam steps with batch size 8 and
+seed 0. Every step samples random contiguous windows of
+<code>context_length</code> tokens and records the mean cross-entropy loss on
+the batch before the update. After training, each model generates a greedy
+60-character continuation from the prompt <code>the tiny </code>.</p>
+<p>The text repeats, so low training loss mostly means the model fit the
+passage. There is no held-out split in this report.</p>
+<div class="table-wrap"><table><thead><tr><th>run</th><th>layers</th><th>d_model</th><th>parameters</th><th>first loss</th><th>last-20 mean</th><th>min loss</th></tr></thead><tbody><tr><th scope="row">1 layer, d=16</th><td>1</td><td>16</td><td>3232</td><td>3.092</td><td>0.875</td><td>0.730</td></tr><tr><th scope="row">2 layers, d=32</th><td>2</td><td>32</td><td>18880</td><td>3.104</td><td>0.312</td><td>0.244</td></tr><tr><th scope="row">4 layers, d=32</th><td>4</td><td>32</td><td>35520</td><td>3.112</td><td>0.304</td><td>0.208</td></tr><tr><th scope="row">2 layers, d=32, lr=1e-2</th><td>2</td><td>32</td><td>18880</td><td>3.104</td><td>0.273</td><td>0.187</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>Loss curves</h2>
+<div class="chart">
+<svg viewBox="0 0 760 320" role="img" aria-label="training loss by step: 1 layer, d=16, 2 layers, d=32, 4 layers, d=32, 2 layers, d=32, lr=1e-2">
+<line x1="62" y1="286.0" x2="742" y2="286.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="54" y="290.0" text-anchor="end" class="axis-label">-0.05</text>
+<line x1="62" y1="218.5" x2="742" y2="218.5" stroke="#e4e4e4" stroke-width="1"/>
+<text x="54" y="222.5" text-anchor="end" class="axis-label">0.80</text>
+<line x1="62" y1="151.0" x2="742" y2="151.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="54" y="155.0" text-anchor="end" class="axis-label">1.65</text>
+<line x1="62" y1="83.5" x2="742" y2="83.5" stroke="#e4e4e4" stroke-width="1"/>
+<text x="54" y="87.5" text-anchor="end" class="axis-label">2.50</text>
+<line x1="62" y1="16.0" x2="742" y2="16.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="54" y="20.0" text-anchor="end" class="axis-label">3.35</text>
+<text x="62.0" y="308" text-anchor="middle" class="axis-label">0</text>
+<text x="232.9" y="308" text-anchor="middle" class="axis-label">50</text>
+<text x="403.7" y="308" text-anchor="middle" class="axis-label">100</text>
+<text x="571.1" y="308" text-anchor="middle" class="axis-label">149</text>
+<text x="742.0" y="308" text-anchor="middle" class="axis-label">199</text>
+<polyline fill="none" stroke="#1f6f8b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="62.0,36.3 65.4,38.4 68.8,39.9 72.3,42.9 75.7,44.2 79.1,45.9 82.5,47.4 85.9,49.1 89.3,51.7 92.8,54.6 96.2,52.6 99.6,56.3 103.0,60.8 106.4,61.4 109.8,63.9 113.3,62.7 116.7,65.7 120.1,68.4 123.5,72.3 126.9,65.3 130.3,76.2 133.8,77.3 137.2,72.5 140.6,74.2 144.0,77.7 147.4,78.3 150.8,80.0 154.3,84.2 157.7,85.2 161.1,86.6 164.5,83.5 167.9,86.9 171.3,89.9 174.8,95.1 178.2,87.9 181.6,93.0 185.0,98.8 188.4,97.6 191.8,91.2 195.3,101.8 198.7,100.4 202.1,93.9 205.5,91.9 208.9,102.3 212.4,98.3 215.8,98.7 219.2,103.5 222.6,107.6 226.0,106.4 229.4,107.1 232.9,102.9 236.3,109.5 239.7,111.1 243.1,115.6 246.5,113.0 249.9,118.1 253.4,112.1 256.8,113.2 260.2,122.3 263.6,114.4 267.0,116.4 270.4,124.3 273.9,120.4 277.3,121.1 280.7,123.9 284.1,120.9 287.5,129.8 290.9,121.5 294.4,120.0 297.8,126.4 301.2,124.3 304.6,123.9 308.0,128.0 311.4,125.0 314.9,128.0 318.3,132.0 321.7,132.1 325.1,131.8 328.5,132.9 331.9,129.9 335.4,130.9 338.8,131.7 342.2,129.8 345.6,138.5 349.0,140.0 352.5,136.7 355.9,144.5 359.3,149.4 362.7,139.6 366.1,141.3 369.5,141.8 373.0,150.5 376.4,142.2 379.8,149.5 383.2,145.5 386.6,149.6 390.0,150.1 393.5,149.5 396.9,152.8 400.3,157.2 403.7,146.6 407.1,143.1 410.5,153.1 414.0,153.3 417.4,156.8 420.8,154.5 424.2,145.3 427.6,160.4 431.0,158.9 434.5,160.5 437.9,160.5 441.3,166.9 444.7,163.9 448.1,163.5 451.5,161.9 455.0,162.6 458.4,165.7 461.8,169.9 465.2,172.2 468.6,169.0 472.1,160.5 475.5,167.2 478.9,157.1 482.3,171.5 485.7,174.7 489.1,168.2 492.6,179.2 496.0,176.5 499.4,173.0 502.8,178.9 506.2,171.2 509.6,183.0 513.1,174.9 516.5,180.7 519.9,175.8 523.3,174.1 526.7,171.2 530.1,180.4 533.6,174.2 537.0,188.4 540.4,193.3 543.8,185.9 547.2,174.1 550.6,189.8 554.1,189.1 557.5,184.7 560.9,178.8 564.3,188.2 567.7,184.9 571.1,183.0 574.6,191.1 578.0,185.5 581.4,193.0 584.8,193.5 588.2,189.2 591.6,197.4 595.1,188.9 598.5,203.3 601.9,190.4 605.3,194.8 608.7,190.1 612.2,190.5 615.6,205.5 619.0,195.4 622.4,194.5 625.8,197.2 629.2,200.1 632.7,195.7 636.1,210.2 639.5,195.6 642.9,199.4 646.3,204.5 649.7,199.5 653.2,200.6 656.6,212.8 660.0,208.6 663.4,207.6 666.8,211.0 670.2,210.0 673.7,208.1 677.1,211.5 680.5,204.3 683.9,206.7 687.3,209.2 690.7,205.9 694.2,214.7 697.6,209.5 701.0,216.6 704.4,209.3 707.8,210.9 711.2,215.5 714.7,215.7 718.1,203.5 721.5,214.6 724.9,213.2 728.3,210.3 731.7,217.4 735.2,224.0 738.6,224.2 742.0,216.5"/>
+<polyline fill="none" stroke="#d17a22" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="62.0,35.3 65.4,43.6 68.8,47.2 72.3,52.9 75.7,54.1 79.1,57.4 82.5,57.8 85.9,61.8 89.3,65.9 92.8,71.5 96.2,65.8 99.6,72.6 103.0,77.7 106.4,79.1 109.8,82.4 113.3,77.9 116.7,83.0 120.1,86.8 123.5,93.9 126.9,79.8 130.3,98.9 133.8,98.0 137.2,92.2 140.6,94.1 144.0,98.2 147.4,99.0 150.8,103.3 154.3,106.1 157.7,107.4 161.1,110.4 164.5,107.4 167.9,110.3 171.3,112.7 174.8,118.4 178.2,114.4 181.6,116.6 185.0,122.3 188.4,124.9 191.8,123.3 195.3,132.0 198.7,132.0 202.1,121.0 205.5,117.7 208.9,136.0 212.4,132.3 215.8,134.5 219.2,134.2 222.6,141.3 226.0,138.9 229.4,141.5 232.9,141.9 236.3,151.2 239.7,144.6 243.1,157.2 246.5,150.3 249.9,158.0 253.4,151.1 256.8,151.9 260.2,164.2 263.6,158.7 267.0,156.3 270.4,169.0 273.9,162.9 277.3,165.0 280.7,172.8 284.1,166.8 287.5,174.4 290.9,166.5 294.4,168.2 297.8,177.3 301.2,162.7 304.6,174.4 308.0,183.7 311.4,179.1 314.9,181.0 318.3,185.8 321.7,185.8 325.1,189.1 328.5,186.9 331.9,184.4 335.4,189.1 338.8,191.0 342.2,194.8 345.6,200.0 349.0,198.9 352.5,187.0 355.9,202.7 359.3,200.2 362.7,189.5 366.1,203.4 369.5,196.0 373.0,215.2 376.4,188.9 379.8,207.3 383.2,206.5 386.6,207.8 390.0,208.4 393.5,206.3 396.9,209.9 400.3,204.5 403.7,209.2 407.1,210.6 410.5,226.0 414.0,214.0 417.4,214.8 420.8,226.0 424.2,207.2 427.6,223.0 431.0,213.3 434.5,224.8 437.9,224.4 441.3,232.3 444.7,221.7 448.1,225.3 451.5,224.8 455.0,216.3 458.4,225.6 461.8,230.7 465.2,218.4 468.6,225.3 472.1,223.8 475.5,221.8 478.9,215.5 482.3,239.2 485.7,228.9 489.1,222.6 492.6,231.7 496.0,221.6 499.4,227.8 502.8,236.7 506.2,232.2 509.6,230.0 513.1,240.2 516.5,240.5 519.9,235.1 523.3,224.0 526.7,233.0 530.1,241.8 533.6,237.8 537.0,245.4 540.4,248.2 543.8,242.4 547.2,229.6 550.6,244.8 554.1,244.2 557.5,235.9 560.9,239.5 564.3,240.4 567.7,233.4 571.1,240.6 574.6,241.0 578.0,240.5 581.4,241.3 584.8,246.8 588.2,236.9 591.6,244.6 595.1,242.6 598.5,253.4 601.9,240.4 605.3,248.9 608.7,242.6 612.2,244.5 615.6,246.5 619.0,246.3 622.4,251.7 625.8,251.5 629.2,251.3 632.7,242.6 636.1,253.8 639.5,250.9 642.9,250.2 646.3,251.6 649.7,252.0 653.2,255.2 656.6,255.1 660.0,259.0 663.4,260.8 666.8,259.7 670.2,252.6 673.7,258.0 677.1,261.8 680.5,254.1 683.9,254.6 687.3,259.1 690.7,247.6 694.2,262.5 697.6,258.1 701.0,257.3 704.4,262.8 707.8,259.0 711.2,261.0 714.7,259.0 718.1,250.3 721.5,254.0 724.9,253.6 728.3,257.5 731.7,261.0 735.2,262.2 738.6,261.7 742.0,251.7"/>
+<polyline fill="none" stroke="#4f7d46" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="62.0,34.6 65.4,42.8 68.8,46.5 72.3,51.3 75.7,53.0 79.1,56.0 82.5,55.6 85.9,60.4 89.3,64.5 92.8,69.4 96.2,63.6 99.6,70.2 103.0,74.8 106.4,76.3 109.8,80.3 113.3,74.8 116.7,80.3 120.1,83.3 123.5,91.4 126.9,77.4 130.3,95.6 133.8,95.1 137.2,88.0 140.6,89.9 144.0,96.2 147.4,96.5 150.8,99.0 154.3,104.6 157.7,106.2 161.1,106.0 164.5,104.1 167.9,106.3 171.3,109.5 174.8,114.0 178.2,110.1 181.6,116.3 185.0,122.1 188.4,121.0 191.8,120.4 195.3,125.8 198.7,128.7 202.1,118.2 205.5,113.6 208.9,134.2 212.4,126.0 215.8,131.2 219.2,129.8 222.6,137.4 226.0,137.7 229.4,139.6 232.9,138.5 236.3,146.0 239.7,142.3 243.1,158.1 246.5,146.4 249.9,157.5 253.4,150.8 256.8,153.1 260.2,160.7 263.6,156.0 267.0,155.5 270.4,161.7 273.9,161.1 277.3,162.2 280.7,169.3 284.1,165.3 287.5,167.9 290.9,159.4 294.4,164.8 297.8,171.9 301.2,162.7 304.6,172.6 308.0,179.4 311.4,171.3 314.9,175.2 318.3,183.5 321.7,184.3 325.1,188.6 328.5,187.5 331.9,183.9 335.4,185.5 338.8,189.4 342.2,192.6 345.6,196.0 349.0,194.1 352.5,190.4 355.9,197.2 359.3,205.0 362.7,190.7 366.1,200.3 369.5,198.4 373.0,205.6 376.4,189.0 379.8,206.9 383.2,208.3 386.6,205.1 390.0,205.0 393.5,207.2 396.9,215.9 400.3,215.3 403.7,215.6 407.1,212.1 410.5,226.6 414.0,218.8 417.4,225.9 420.8,224.7 424.2,220.3 427.6,223.9 431.0,225.2 434.5,226.2 437.9,232.8 441.3,234.7 444.7,233.7 448.1,232.5 451.5,227.0 455.0,225.5 458.4,232.2 461.8,230.9 465.2,223.1 468.6,234.8 472.1,226.7 475.5,232.6 478.9,228.5 482.3,245.3 485.7,236.3 489.1,232.4 492.6,238.9 496.0,236.2 499.4,234.4 502.8,237.3 506.2,237.1 509.6,244.8 513.1,247.7 516.5,235.7 519.9,239.4 523.3,241.7 526.7,236.2 530.1,249.3 533.6,243.2 537.0,249.1 540.4,252.0 543.8,247.5 547.2,232.2 550.6,243.5 554.1,244.4 557.5,241.7 560.9,244.7 564.3,249.6 567.7,240.6 571.1,240.7 574.6,234.6 578.0,247.1 581.4,244.5 584.8,250.2 588.2,248.9 591.6,254.1 595.1,246.9 598.5,254.2 601.9,253.7 605.3,245.6 608.7,242.6 612.2,245.8 615.6,255.5 619.0,251.9 622.4,245.3 625.8,251.8 629.2,254.6 632.7,247.8 636.1,249.8 639.5,236.7 642.9,256.1 646.3,253.3 649.7,254.9 653.2,254.3 656.6,252.9 660.0,253.1 663.4,259.7 666.8,259.5 670.2,258.6 673.7,256.8 677.1,258.8 680.5,249.9 683.9,250.7 687.3,263.5 690.7,257.7 694.2,263.8 697.6,258.1 701.0,258.3 704.4,263.7 707.8,262.0 711.2,260.0 714.7,253.9 718.1,250.3 721.5,256.4 724.9,258.1 728.3,254.9 731.7,259.1 735.2,265.7 738.6,263.6 742.0,253.1"/>
+<polyline fill="none" stroke="#8a5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="62.0,35.3 65.4,46.0 68.8,53.9 72.3,64.1 75.7,67.6 79.1,72.6 82.5,72.2 85.9,77.5 89.3,84.9 92.8,94.1 96.2,80.2 99.6,92.2 103.0,104.6 106.4,106.0 109.8,106.8 113.3,94.0 116.7,102.3 120.1,103.5 123.5,121.5 126.9,94.8 130.3,118.1 133.8,118.2 137.2,113.2 140.6,116.7 144.0,120.9 147.4,122.0 150.8,124.8 154.3,128.2 157.7,128.2 161.1,135.2 164.5,133.9 167.9,132.9 171.3,137.6 174.8,136.1 178.2,138.2 181.6,149.1 185.0,153.1 188.4,145.1 191.8,144.0 195.3,160.4 198.7,159.3 202.1,148.1 205.5,147.5 208.9,164.3 212.4,168.6 215.8,166.7 219.2,162.2 222.6,166.7 226.0,166.3 229.4,166.9 232.9,167.6 236.3,168.0 239.7,176.2 243.1,186.7 246.5,188.0 249.9,187.1 253.4,188.3 256.8,177.2 260.2,180.2 263.6,188.4 267.0,195.0 270.4,198.0 273.9,189.5 277.3,177.2 280.7,200.9 284.1,191.8 287.5,181.7 290.9,188.6 294.4,193.6 297.8,200.6 301.2,183.0 304.6,195.1 308.0,203.4 311.4,190.4 314.9,206.8 318.3,215.3 321.7,206.8 325.1,208.8 328.5,189.9 331.9,207.2 335.4,208.0 338.8,210.4 342.2,210.8 345.6,232.2 349.0,221.3 352.5,208.8 355.9,215.8 359.3,221.0 362.7,217.3 366.1,225.9 369.5,221.3 373.0,223.9 376.4,210.0 379.8,232.8 383.2,232.1 386.6,219.7 390.0,229.3 393.5,230.4 396.9,230.4 400.3,240.3 403.7,229.7 407.1,231.6 410.5,239.7 414.0,221.3 417.4,230.8 420.8,228.1 424.2,225.3 427.6,241.0 431.0,240.1 434.5,237.9 437.9,237.4 441.3,251.4 444.7,241.9 448.1,235.7 451.5,236.6 455.0,234.1 458.4,244.5 461.8,242.1 465.2,240.6 468.6,246.0 472.1,237.5 475.5,241.2 478.9,236.1 482.3,253.3 485.7,242.7 489.1,250.4 492.6,251.4 496.0,241.9 499.4,253.8 502.8,249.2 506.2,248.2 509.6,247.8 513.1,256.7 516.5,254.1 519.9,257.8 523.3,241.4 526.7,246.9 530.1,254.3 533.6,255.3 537.0,258.6 540.4,258.7 543.8,252.3 547.2,246.5 550.6,259.1 554.1,255.4 557.5,249.7 560.9,251.7 564.3,250.9 567.7,243.1 571.1,254.1 574.6,246.1 578.0,255.3 581.4,249.4 584.8,255.4 588.2,253.2 591.6,256.5 595.1,258.9 598.5,261.7 601.9,260.1 605.3,252.5 608.7,257.0 612.2,253.5 615.6,262.3 619.0,262.3 622.4,253.8 625.8,265.2 629.2,261.4 632.7,249.6 636.1,262.6 639.5,257.0 642.9,255.7 646.3,258.6 649.7,258.4 653.2,260.5 656.6,261.0 660.0,261.8 663.4,264.3 666.8,263.6 670.2,258.0 673.7,258.5 677.1,267.4 680.5,258.1 683.9,254.4 687.3,261.4 690.7,264.7 694.2,258.9 697.6,263.5 701.0,265.9 704.4,263.3 707.8,259.0 711.2,257.3 714.7,257.6 718.1,259.2 721.5,258.2 724.9,259.1 728.3,259.1 731.7,262.7 735.2,261.9 738.6,259.6 742.0,259.2"/>
+</svg>
+</div>
+<ul class="legend"><li><span class="swatch" style="background:#1f6f8b"></span>1 layer, d=16</li><li><span class="swatch" style="background:#d17a22"></span>2 layers, d=32</li><li><span class="swatch" style="background:#4f7d46"></span>4 layers, d=32</li><li><span class="swatch" style="background:#8a5fa8"></span>2 layers, d=32, lr=1e-2</li></ul>
+<p class="caption">Training loss before each Adam step (lower is better). Runs
+differ in depth and learning rate; all other settings are shared.</p>
+</section>
+
+<section>
+<h2>Greedy continuations</h2>
+<h3>1 layer, d=16</h3><pre class="sample">the tiny transformer rea r. r. hea ns pras predict prext he ndict te </pre>
+<h3>2 layers, d=32</h3><pre class="sample">the tiny transformer reads a short text tend learns to prebuilt attte</pre>
+<h3>4 layers, d=32</h3><pre class="sample">the tiny transformer reads a s a a ndededict t t a no predict ict ict</pre>
+<h3>2 layers, d=32, lr=1e-2</h3><pre class="sample">the tiny transformer reads a short tebuililt atttention layers, only </pre>
+</section>
+
+<section>
+<h2>Math</h2>
+<p>A sequence of token ids passes through token and position embeddings, then
+<code>n_layers</code> blocks of pre-norm causal self-attention and a ReLU MLP,
+a final layer norm, and a linear output head:</p>
+<div class="formula-block">x[t] = tok_emb[token[t]] + pos_emb[t]
+
+for each layer:
+  h = LayerNorm1(x)
+  x = x + Attention(h)
+  m = LayerNorm2(x)
+  x = x + ReLU(m W1) W2
+
+logits = LayerNorm_f(x) W_head</div>
+<p>Layer norm normalizes over the model dimension with <code>eps = 1e-5</code>
+and learnable gain and bias:</p>
+<div class="formula-block">h_hat = (x - mean(x)) / sqrt(var(x) + eps)
+h = gamma * h_hat + beta
+
+dx = inv_std * (dh*gamma - mean(dh*gamma) - h_hat * mean(dh*gamma*h_hat))
+dgamma = sum(dh * h_hat)
+dbeta = sum(dh)</div>
+<p>Self-attention projects the normalized input to queries, keys, and values
+for each head, with <code>d_head = d_model / n_heads</code>. The mask matrix
+<code>M</code> is <code>-1e9</code> above the diagonal, so position <code>i</code>
+only attends to positions <code>j &lt;= i</code>:</p>
+<div class="formula-block">Q = h Wq,  K = h Wk,  V = h Wv
+S = Q K^T / sqrt(d_head) + M
+P = softmax(S)          (row-wise)
+C = P V
+out = concat_heads(C) Wo
+
+dP = dC V^T,  dV = P^T dC
+dS = P * (dP - sum(dP * P, axis=-1))
+dQ = dS K / sqrt(d_head),  dK = dS^T Q / sqrt(d_head)
+dh = dQ Wq^T + dK Wk^T + dV Wv^T
+dWq = h^T dQ,  dWk = h^T dK,  dWv = h^T dV,  dWo = C^T dC</div>
+<p>The MLP block is a single ReLU hidden layer. Residual connections pass the
+incoming gradient straight through:</p>
+<div class="formula-block">u = ReLU(m W1)
+x = x + u W2
+
+du = dx W2^T,  dW2 = u^T dx
+dpre = du * 1[u > 0],  dm = dpre W1^T,  dW1 = m^T dpre</div>
+<p>The output head gives one logit per vocabulary entry at each position. For a
+batch of <code>B</code> sequences of length <code>T</code>, the loss is the mean
+next-token log loss and its gradient is the scaled softmax minus the one-hot
+target:</p>
+<div class="formula-block">log_probs = logits - logsumexp(logits)
+L = -(1 / (B T)) * sum log_probs[b, t, target[b, t]]
+dlogits = (softmax(logits) - one_hot(target)) / (B T)</div>
+<p>Token embedding gradients are accumulated at every position where a token
+appears; position embedding gradients are summed over the batch. Adam keeps
+first and second moment estimates with bias correction:</p>
+<div class="formula-block">m_t = b1 * m_(t-1) + (1 - b1) * g_t
+v_t = b2 * v_(t-1) + (1 - b2) * g_t^2
+m_hat = m_t / (1 - b1^t),  v_hat = v_t / (1 - b2^t)
+theta_t = theta_(t-1) - lr * m_hat / (sqrt(v_hat) + eps)</div>
+<p><code>tests/test_model.py</code> checks every parameter gradient against
+centered finite differences with <code>eps = 1e-6</code> and tolerance
+<code>1e-6 * (1 + |gradient|)</code>:</p>
+<div class="formula-block">dL/dtheta_i ~= (L(theta + eps*e_i) - L(theta - eps*e_i)) / (2 * eps)</div>
+</section>
+
+<section>
+<h2>Limitations</h2>
+<p>Small character-level model, one repeated demo text, training loss only.
+No dropout, weight tying, learning-rate schedule, or held-out evaluation. The
+report is a check of the implementation and optimization path, not evidence
+about model quality.</p>
+</section>
+
+<footer>
+<p>Generated by <code>reports/build_report.py</code> with seed 0; no external assets.</p>
+</footer>
+</main>
+</body>
+</html>
