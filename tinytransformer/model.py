@@ -36,33 +36,48 @@ class ModelConfig:
             raise ValueError("d_model must be divisible by n_heads")
 
 
-def init_params(config: ModelConfig, seed: int = 0) -> dict[str, np.ndarray]:
-    """Return randomly initialized parameter arrays for the config."""
-    rng = np.random.default_rng(seed)
+def param_shapes(config: ModelConfig) -> dict[str, tuple[int, ...]]:
+    """Return the expected array shape for every parameter name."""
     d = config.d_model
-
-    def normal(shape):
-        return rng.normal(0.0, 0.02, size=shape)
-
-    params = {
-        "tok_emb": normal((config.vocab_size, d)),
-        "pos_emb": normal((config.context_length, d)),
-        "ln_f_g": np.ones(d),
-        "ln_f_b": np.zeros(d),
-        "head_w": normal((d, config.vocab_size)),
+    shapes = {
+        "tok_emb": (config.vocab_size, d),
+        "pos_emb": (config.context_length, d),
+        "ln_f_g": (d,),
+        "ln_f_b": (d,),
+        "head_w": (d, config.vocab_size),
     }
     for layer in range(config.n_layers):
         prefix = f"l{layer}."
-        params[prefix + "ln1_g"] = np.ones(d)
-        params[prefix + "ln1_b"] = np.zeros(d)
-        params[prefix + "wq"] = normal((d, d))
-        params[prefix + "wk"] = normal((d, d))
-        params[prefix + "wv"] = normal((d, d))
-        params[prefix + "wo"] = normal((d, d))
-        params[prefix + "ln2_g"] = np.ones(d)
-        params[prefix + "ln2_b"] = np.zeros(d)
-        params[prefix + "w1"] = normal((d, config.d_ff))
-        params[prefix + "w2"] = normal((config.d_ff, d))
+        shapes.update(
+            {
+                prefix + "ln1_g": (d,),
+                prefix + "ln1_b": (d,),
+                prefix + "wq": (d, d),
+                prefix + "wk": (d, d),
+                prefix + "wv": (d, d),
+                prefix + "wo": (d, d),
+                prefix + "ln2_g": (d,),
+                prefix + "ln2_b": (d,),
+                prefix + "w1": (d, config.d_ff),
+                prefix + "w2": (config.d_ff, d),
+            }
+        )
+    return shapes
+
+
+def init_params(config: ModelConfig, seed: int = 0) -> dict[str, np.ndarray]:
+    """Return randomly initialized parameter arrays for the config."""
+    rng = np.random.default_rng(seed)
+    gain_names = ("ln_f_g", "ln1_g", "ln2_g")
+    bias_names = ("ln_f_b", "ln1_b", "ln2_b")
+    params = {}
+    for name, shape in param_shapes(config).items():
+        if name.endswith(gain_names):
+            params[name] = np.ones(shape)
+        elif name.endswith(bias_names):
+            params[name] = np.zeros(shape)
+        else:
+            params[name] = rng.normal(0.0, 0.02, size=shape)
     return params
 
 

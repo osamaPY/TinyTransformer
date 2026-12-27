@@ -15,6 +15,8 @@ PyTorch autograd or prebuilt transformer layers.
   and the training loop.
 - `generate`: greedy or temperature-sampled autoregressive continuation,
   cropping context to `context_length`.
+- `save_checkpoint`, `load_checkpoint`: store params, config, and tokenizer
+  vocab in one `.npz` file (plain arrays and JSON strings, no pickle).
 
 ## How it works
 
@@ -59,6 +61,26 @@ The loss falls to near zero because the demo text repeats; the goal is to show
 the full forward, backward, and sampling path working, not general language
 modeling quality.
 
+To save a trained model and load it again:
+
+```python
+from tinytransformer import (
+    CharTokenizer,
+    ModelConfig,
+    load_checkpoint,
+    save_checkpoint,
+    train,
+)
+
+text = "the tiny transformer reads a short text. " * 3
+tokenizer = CharTokenizer.from_text(text)
+config = ModelConfig(vocab_size=tokenizer.vocab_size)
+params, losses = train(tokenizer, text, config, steps=50)
+
+save_checkpoint("checkpoint.npz", params, config, tokenizer)
+params, config, tokenizer = load_checkpoint("checkpoint.npz")
+```
+
 ## Tests
 
 ```powershell
@@ -68,11 +90,12 @@ pytest
 The suite checks tokenizer round-trip and validation, causal masking (changing
 future tokens does not change earlier logits), cross-entropy against a manual
 calculation, analytic gradients against finite differences, Adam's first step,
-batching, training loss decrease and determinism, and generation.
+batching, training loss decrease and determinism, generation, and checkpoint
+round-trip and validation.
 
 ## Limitations
 
-- Character-level tokenizer only, one demo text, and no checkpoint save/load.
+- Character-level tokenizer only, one demo text.
 - No dropout, weight tying, or learning-rate schedule.
 - NumPy float64 on CPU, meant for small models and tests rather than
   large-scale training.
