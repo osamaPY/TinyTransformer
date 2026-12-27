@@ -40,6 +40,14 @@ differences.
 
 Requires Python 3.10+ and NumPy.
 
+Install the tagged release from GitHub:
+
+```powershell
+pip install "tinytransformer @ git+https://github.com/osamaPY/TinyTransformer.git@v0.1.0"
+```
+
+For development, work in a virtual environment:
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
