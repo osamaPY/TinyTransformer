@@ -1,5 +1,7 @@
 # TinyTransformer
 
+Live report: <https://osamapy.github.io/TinyTransformer/>
+
 A small GPT-style transformer language model in NumPy. The forward pass,
 backpropagation, Adam optimizer, and sampling are written in this repo, without
 PyTorch autograd or prebuilt transformer layers.
@@ -81,6 +83,20 @@ save_checkpoint("checkpoint.npz", params, config, tokenizer)
 params, config, tokenizer = load_checkpoint("checkpoint.npz")
 ```
 
+## Training report
+
+`docs/index.html` shows training loss curves for four seeded runs (varying
+depth and learning rate on the demo text), a greedy continuation from each
+model, and the math of the forward and backward passes. It checks the training
+path, not language modeling quality: the text repeats and there is no held-out
+split.
+
+Regenerate it with:
+
+```powershell
+python reports/build_report.py
+```
+
 ## Tests
 
 ```powershell
@@ -90,8 +106,8 @@ pytest
 The suite checks tokenizer round-trip and validation, causal masking (changing
 future tokens does not change earlier logits), cross-entropy against a manual
 calculation, analytic gradients against finite differences, Adam's first step,
-batching, training loss decrease and determinism, generation, and checkpoint
-round-trip and validation.
+batching, training loss decrease and determinism, generation, checkpoint
+round-trip and validation, and the self-contained report output.
 
 ## Limitations
 
