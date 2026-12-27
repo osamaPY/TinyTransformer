@@ -1,5 +1,6 @@
 """A tiny transformer language model in NumPy with manual backpropagation."""
 
+from .checkpoint import load_checkpoint, save_checkpoint
 from .model import (
     ModelConfig,
     forward,
@@ -17,7 +18,9 @@ __all__ = [
     "forward",
     "generate",
     "init_params",
+    "load_checkpoint",
     "loss_and_grad",
     "sample_batch",
+    "save_checkpoint",
     "train",
 ]
