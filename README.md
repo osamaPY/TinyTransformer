@@ -72,8 +72,7 @@ batching, training loss decrease and determinism, and generation.
 
 ## Limitations
 
-- Character-level tokenizer only, one demo text, and no checkpoint save/load
-  yet.
+- Character-level tokenizer only, one demo text, and no checkpoint save/load.
 - No dropout, weight tying, or learning-rate schedule.
 - NumPy float64 on CPU, meant for small models and tests rather than
   large-scale training.
