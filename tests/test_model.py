@@ -195,6 +195,12 @@ def test_generate_validation():
         generate(params, SMALL, tokenizer, "a", -1)
     with pytest.raises(ValueError, match="temperature"):
         generate(params, SMALL, tokenizer, "a", 1, temperature=-0.1)
+    with pytest.raises(ValueError, match="finite"):
+        generate(params, SMALL, tokenizer, "a", 1, temperature=float("nan"))
+    with pytest.raises(ValueError, match="finite"):
+        generate(params, SMALL, tokenizer, "a", 1, temperature=float("inf"))
+    with pytest.raises(TypeError):
+        generate(params, SMALL, tokenizer, "a", 1, temperature="1")
     with pytest.raises(TypeError):
         generate(params, SMALL, tokenizer, "a", True)
     with pytest.raises(ValueError, match="vocab_size"):

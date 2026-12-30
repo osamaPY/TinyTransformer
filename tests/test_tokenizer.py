@@ -46,6 +46,12 @@ def test_rejects_multi_character_strings():
         CharTokenizer(["ab"])
 
 
+def test_rejects_non_string_and_unhashable_chars():
+    for chars in ([1], ["a", 1], [["a"]]):
+        with pytest.raises(ValueError, match="single characters"):
+            CharTokenizer(chars)
+
+
 def test_decode_rejects_bad_ids():
     tokenizer = CharTokenizer.from_text("abc")
 
