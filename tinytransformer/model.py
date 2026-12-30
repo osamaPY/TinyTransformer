@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -329,6 +330,8 @@ def generate(
         raise TypeError("max_new_tokens must be an integer")
     if max_new_tokens < 0:
         raise ValueError("max_new_tokens must not be negative")
+    if not math.isfinite(temperature):
+        raise ValueError("temperature must be finite")
     if temperature < 0:
         raise ValueError("temperature must not be negative")
     ids = tokenizer.encode(prompt)

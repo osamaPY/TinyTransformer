@@ -41,6 +41,10 @@ def test_adam_validation():
         Adam(params, beta2=-0.1)
     with pytest.raises(ValueError):
         Adam(params, eps=0)
+    with pytest.raises(ValueError, match="finite"):
+        Adam(params, lr=float("nan"))
+    with pytest.raises(ValueError, match="finite"):
+        Adam(params, eps=float("inf"))
     optimizer = Adam(params)
     with pytest.raises(ValueError, match="keys"):
         optimizer.step(params, {"x": np.zeros(2)})
@@ -69,6 +73,14 @@ def test_sample_batch_validation():
         sample_batch(np.zeros((2, 3), dtype=int), 2, 1, rng)
     with pytest.raises(ValueError, match="batch_size"):
         sample_batch(np.arange(10), 2, 0, rng)
+    with pytest.raises(TypeError, match="integers"):
+        sample_batch(np.array([0.0, 1.0, 2.0]), 1, 1, rng)
+    with pytest.raises(ValueError, match="context_length"):
+        sample_batch(np.arange(10), 0, 1, rng)
+    with pytest.raises(TypeError, match="context_length"):
+        sample_batch(np.arange(10), 2.0, 1, rng)
+    with pytest.raises(TypeError, match="batch_size"):
+        sample_batch(np.arange(10), 2, True, rng)
 
 
 def test_train_decreases_loss_and_is_deterministic():

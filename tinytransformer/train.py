@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .model import ModelConfig, init_params, loss_and_grad
@@ -12,12 +14,12 @@ class Adam:
     """Adam optimizer over a dict of parameter arrays."""
 
     def __init__(self, params, lr=3e-3, beta1=0.9, beta2=0.999, eps=1e-8):
-        if lr <= 0:
-            raise ValueError("lr must be positive")
+        if not math.isfinite(lr) or lr <= 0:
+            raise ValueError("lr must be positive and finite")
         if not 0 <= beta1 < 1 or not 0 <= beta2 < 1:
             raise ValueError("beta1 and beta2 must be in [0, 1)")
-        if eps <= 0:
-            raise ValueError("eps must be positive")
+        if not math.isfinite(eps) or eps <= 0:
+            raise ValueError("eps must be positive and finite")
         self.lr = lr
         self.beta1 = beta1
         self.beta2 = beta2
@@ -46,8 +48,16 @@ def sample_batch(ids, context_length, batch_size, rng):
     ids = np.asarray(ids)
     if ids.ndim != 1:
         raise ValueError("ids must be a 1-D array")
+    if not np.issubdtype(ids.dtype, np.integer):
+        raise TypeError("ids must be integers")
+    if isinstance(context_length, bool) or not isinstance(context_length, int):
+        raise TypeError("context_length must be an integer")
+    if context_length <= 0:
+        raise ValueError("context_length must be positive")
     if len(ids) <= context_length:
         raise ValueError("text is too short for the requested context_length")
+    if isinstance(batch_size, bool) or not isinstance(batch_size, int):
+        raise TypeError("batch_size must be an integer")
     if batch_size <= 0:
         raise ValueError("batch_size must be positive")
     starts = rng.integers(0, len(ids) - context_length, size=batch_size)

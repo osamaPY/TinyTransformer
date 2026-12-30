@@ -9,11 +9,12 @@ class CharTokenizer:
     """Map characters to contiguous ids and back, sorted by character."""
 
     def __init__(self, chars):
-        unique = sorted(set(chars))
-        if not unique:
+        items = list(chars)
+        if not items:
             raise ValueError("tokenizer needs at least one character")
-        if any(not isinstance(char, str) or len(char) != 1 for char in unique):
+        if any(not isinstance(char, str) or len(char) != 1 for char in items):
             raise ValueError("tokenizer takes single characters")
+        unique = sorted(set(items))
         self.chars = tuple(unique)
         self._to_id = {char: index for index, char in enumerate(self.chars)}
 

@@ -43,7 +43,7 @@ Requires Python 3.10+ and NumPy.
 Install the tagged release from GitHub:
 
 ```powershell
-pip install "tinytransformer @ git+https://github.com/osamaPY/TinyTransformer.git@v0.1.0"
+pip install "tinytransformer @ git+https://github.com/osamaPY/TinyTransformer.git@v0.1.1"
 ```
 
 For development, work in a virtual environment:
