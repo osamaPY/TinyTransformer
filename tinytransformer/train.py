@@ -31,11 +31,21 @@ class Adam:
     def step(self, params, grads):
         if set(grads) != set(params):
             raise ValueError("gradient keys do not match parameter keys")
-        self.step_count += 1
+        if set(params) != set(self.m):
+            raise ValueError("parameter keys do not match optimizer state")
+        checked = {}
         for name, param in params.items():
+            if param.shape != self.m[name].shape:
+                raise ValueError(f"parameter shape mismatch for {name}")
             grad = np.asarray(grads[name])
             if grad.shape != param.shape:
                 raise ValueError(f"gradient shape mismatch for {name}")
+            if not np.isfinite(grad).all():
+                raise ValueError(f"gradient for {name} is not finite")
+            checked[name] = grad
+        self.step_count += 1
+        for name, param in params.items():
+            grad = checked[name]
             self.m[name] = self.beta1 * self.m[name] + (1 - self.beta1) * grad
             self.v[name] = self.beta2 * self.v[name] + (1 - self.beta2) * grad**2
             m_hat = self.m[name] / (1 - self.beta1**self.step_count)

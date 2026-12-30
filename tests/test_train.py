@@ -52,6 +52,31 @@ def test_adam_validation():
         optimizer.step(params, {"w": np.zeros(3)})
 
 
+def test_adam_validates_before_updating():
+    params = {"a": np.array([1.0]), "b": np.array([2.0])}
+    optimizer = Adam(params)
+    before = {name: value.copy() for name, value in params.items()}
+
+    with pytest.raises(ValueError, match="finite"):
+        optimizer.step(params, {"a": np.array([0.5]), "b": np.array([np.nan])})
+    with pytest.raises(ValueError, match="shape"):
+        optimizer.step(params, {"a": np.array([0.5]), "b": np.zeros(2)})
+    with pytest.raises(ValueError, match="optimizer state"):
+        optimizer.step(
+            {"a": params["a"], "c": np.array([1.0])},
+            {"a": np.array([0.5]), "c": np.array([0.5])},
+        )
+    with pytest.raises(ValueError, match="parameter shape"):
+        optimizer.step(
+            {"a": np.zeros(2), "b": params["b"]},
+            {"a": np.zeros(2), "b": np.zeros(1)},
+        )
+
+    assert optimizer.step_count == 0
+    for name, value in params.items():
+        assert np.array_equal(value, before[name])
+
+
 def test_sample_batch_windows():
     ids = np.arange(10)
     rng = np.random.default_rng(0)
