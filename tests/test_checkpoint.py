@@ -58,6 +58,24 @@ def test_save_uses_exact_path(tmp_path):
     load_checkpoint(path)
 
 
+def test_failed_save_keeps_existing_checkpoint(tmp_path, monkeypatch):
+    params, config, tokenizer = _setup()
+    path = tmp_path / "model.npz"
+    save_checkpoint(path, params, config, tokenizer)
+    before = path.read_bytes()
+
+    def fail_write(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("tinytransformer.checkpoint.np.savez", fail_write)
+    with pytest.raises(OSError, match="disk full"):
+        save_checkpoint(path, params, config, tokenizer)
+
+    assert path.read_bytes() == before
+    assert sorted(item.name for item in tmp_path.iterdir()) == ["model.npz"]
+    load_checkpoint(path)
+
+
 def test_save_validation(tmp_path):
     params, config, tokenizer = _setup()
     path = tmp_path / "bad.npz"
