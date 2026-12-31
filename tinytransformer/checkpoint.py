@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from dataclasses import asdict
 from pathlib import Path
 
@@ -32,8 +34,22 @@ def save_checkpoint(path, params, config: ModelConfig, tokenizer: CharTokenizer)
         if not np.isfinite(value).all():
             raise ValueError(f"parameter {name} is not finite")
         arrays[name] = value
-    with Path(path).open("wb") as handle:
-        np.savez(handle, **arrays)
+    path = Path(path)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            tmp_path = Path(handle.name)
+            np.savez(handle, **arrays)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def load_checkpoint(path):
