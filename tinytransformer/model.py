@@ -330,6 +330,8 @@ def generate(
         raise TypeError("max_new_tokens must be an integer")
     if max_new_tokens < 0:
         raise ValueError("max_new_tokens must not be negative")
+    if isinstance(temperature, bool):
+        raise TypeError("temperature must be a number")
     if not math.isfinite(temperature):
         raise ValueError("temperature must be finite")
     if temperature < 0:
@@ -344,7 +346,11 @@ def generate(
         if temperature == 0.0:
             next_id = int(np.argmax(logits))
         else:
-            probs = _softmax(logits / temperature)
+            # Shift first so a tiny positive temperature does not turn
+            # negative differences into -inf without a finite maximum.
+            shifted = logits - logits.max()
+            with np.errstate(over="ignore"):
+                probs = _softmax(shifted / temperature)
             next_id = int(rng.choice(len(probs), p=probs))
         ids.append(next_id)
     return tokenizer.decode(ids)
