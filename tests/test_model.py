@@ -185,6 +185,19 @@ def test_generate_sampling_is_seeded():
     assert first == second
 
 
+def test_generate_tiny_temperature_stays_finite():
+    tokenizer = CharTokenizer.from_text("abcde")
+    params = init_params(SMALL, seed=6)
+
+    out = generate(
+        params, SMALL, tokenizer, "ab", max_new_tokens=6, temperature=1e-300
+    )
+
+    assert out.startswith("ab")
+    assert len(out) == 8
+    assert set(out) <= set("abcde")
+
+
 def test_generate_validation():
     tokenizer = CharTokenizer.from_text("abcde")
     params = init_params(SMALL, seed=0)
@@ -201,6 +214,8 @@ def test_generate_validation():
         generate(params, SMALL, tokenizer, "a", 1, temperature=float("inf"))
     with pytest.raises(TypeError):
         generate(params, SMALL, tokenizer, "a", 1, temperature="1")
+    with pytest.raises(TypeError):
+        generate(params, SMALL, tokenizer, "a", 1, temperature=True)
     with pytest.raises(TypeError):
         generate(params, SMALL, tokenizer, "a", True)
     with pytest.raises(ValueError, match="vocab_size"):
